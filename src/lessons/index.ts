@@ -6,6 +6,7 @@ import * as endings from './particle-endings/lesson';
 import * as stories from './mini-stories/lesson';
 import * as mixed from './mixed-practice/lesson';
 import * as sinoNumbers from './sino-korean-numbers/lesson';
+import * as connectingIdeas from './connecting-ideas/lesson';
 import type { Lesson } from '../content-types';
 
 export const examples = {
@@ -17,6 +18,7 @@ export const examples = {
   ...stories.examples,
   ...mixed.examples,
   ...sinoNumbers.examples,
+  ...connectingIdeas.examples,
 };
 
 export const lessons: readonly Lesson[] = [
@@ -28,4 +30,5 @@ export const lessons: readonly Lesson[] = [
   stories.lesson,
   mixed.lesson,
   sinoNumbers.lesson,
+  connectingIdeas.lesson,
 ];

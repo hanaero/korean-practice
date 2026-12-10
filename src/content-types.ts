@@ -6,7 +6,7 @@ export type ParticleKind = 'subject' | 'object' | 'topic' | 'place';
 
 export interface Piece {
   text: string;
-  kind: ParticleKind | 'noun' | 'verb' | 'number';
+  kind: ParticleKind | 'noun' | 'verb' | 'number' | 'connector' | 'clause';
   gloss: string;
   why: string;
 }
@@ -22,6 +22,7 @@ interface SpotQuestion {
   answer: string;
   why: string;
   hint?: string;
+  context?: { korean: string; translation: string };
 }
 
 interface LessonDetails {
@@ -33,9 +34,14 @@ interface LessonDetails {
   examples: [ExampleId, ...ExampleId[]];
 }
 
+type Nonempty<T> = [T, ...T[]];
+type HintedQuestion = SpotQuestion & { hint: string };
+type ConnectorQuestion = HintedQuestion & { context: NonNullable<SpotQuestion['context']> };
+
 export type Lesson = LessonDetails & (
-  | { kind: 'sentences'; questions: [SpotQuestion, ...SpotQuestion[]] }
-  | { kind: 'numbers'; questions: [SpotQuestion & { hint: string }, ...(SpotQuestion & { hint: string })[]] }
+  | { kind: 'sentences'; questions: Nonempty<SpotQuestion> }
+  | { kind: 'numbers'; questions: Nonempty<HintedQuestion> }
+  | { kind: 'connectors'; questions: Nonempty<ConnectorQuestion> }
 );
 
 interface ActivityDetails {

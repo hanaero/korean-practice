@@ -8,11 +8,11 @@ Open `index.html` in a desktop browser. The app is mobile-friendly, but for reli
 
 ## What's included
 
-- **Four short lessons**, with 12 example sentences in Korean.
+- **Short lessons** with examples in Korean, including a Sino-Korean numbers lesson covering digits, tens, hundreds, thousands, and prices.
 - **Tap-to-explain word pieces**: nouns, particles, and verbs, with plain-English explanations and particle-form rules.
 - **Consistent particle colours:** subject = green, object = coral, topic = blue, place/direction = purple. The app also labels roles in words, not only colour.
 - **Three stages of support:** guided colour backgrounds, colour-only markings, and natural Korean.
-- **20 short practice questions** across the four lessons. Hints and skips are allowed; there are no penalties.
+- **Short practice questions** across the lessons. Hints and skips are allowed; there are no penalties.
 - **Local progress tracking** using your browser's `localStorage` when permitted.
 
 ## Publish on GitHub Pages

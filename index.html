@@ -211,7 +211,42 @@
   const N=(text,gloss,why='This is the word itself. Look for it again when a little grammar piece is attached.')=>({text,kind:'noun',gloss,why});
   const V=(text,gloss,why='This tells us what is happening. Korean normally puts this part at the end of the sentence.')=>({text,kind:'verb',gloss,why});
   const P=(text,kind,host,why)=>({text,kind,host,gloss:({subject:'Marks the subject',object:'Marks the object',topic:'Marks the topic',place:'Marks a place'})[kind],why});
+  const Num=(text,gloss,why)=>({text,kind:'number',gloss,why});
   const sentences={
+    sinoDigitsLow:{translation:'0 · 1 · 2 · 3 · 4 · 5',groups:[
+      [Num('영','0','Use 영 for zero in numbers such as scores and decimals. In phone numbers, you will usually hear 공.')],
+      [Num('일','1','일 means one. Before 십, 백 or 천, leave out the leading 일 when the multiplier is one.')],
+      [Num('이','2','이 means two. Put it before 십 to make 이십 (20).')],
+      [Num('삼','3','삼 means three. Put it before 백 to make 삼백 (300).')],
+      [Num('사','4','사 means four. Put it before 천 to make 사천 (4,000).')],
+      [Num('오','5','오 means five. Put it after 십 to make 십오 (15).')]
+    ]},
+    sinoDigitsHigh:{translation:'6 · 7 · 8 · 9',groups:[
+      [Num('육','6','육 means six. 육십 is 60.')],
+      [Num('칠','7','칠 means seven. 칠십 is 70.')],
+      [Num('팔','8','팔 means eight. 팔십 is 80.')],
+      [Num('구','9','구 means nine. 구십 is 90.')]
+    ]},
+    sinoTen:{translation:'18',groups:[[
+      Num('십','10','십 on its own means ten. A leading 일 is omitted.'),
+      Num('팔','8','팔 comes after 십, so add eight to ten to get 18.')
+    ]]},
+    sinoTens:{translation:'42',groups:[[
+      Num('사','4','Before 십, 사 tells you there are four tens.'),
+      Num('십','10','사십 is four times ten, or 40.'),
+      Num('이','2','After 사십, 이 adds two to make 42.')
+    ]]},
+    sinoHundreds:{translation:'305',groups:[[
+      Num('삼','3','Before 백, 삼 tells you there are three hundreds.'),
+      Num('백','100','삼백 is 300. Skip the empty tens place when reading 305.'),
+      Num('오','5','After 삼백, 오 adds five to make 305.')
+    ]]},
+    sinoPrice:{translation:'₩2,500',groups:[[
+      Num('이','2','Before 천, 이 tells you there are two thousands.'),
+      Num('천','1,000','이천 is 2,000.'),
+      Num('오','5','Before 백, 오 tells you there are five hundreds.'),
+      Num('백','100','오백 is 500. Put it after 이천 to get 2,500.')
+    ],[N('원','won','원 is the unit of Korean currency. Prices use Sino-Korean numbers.')]]},
     catWater:{ translation:'The cat drinks water.',groups:[
       [N('고양이','cat'),P('가','subject','고양이','Here, the cat is the one doing the drinking.')],
       [N('물','water'),P('을','object','물','Water is the thing the cat drinks.')],
@@ -341,7 +376,8 @@
     {id:'everyday',title:'Cats, dogs & everyday life',sub:'See familiar particles with pets, people and food.',why:'Changing the noun does not change the particle’s job. 고양이, 닭 and 선생님 look different, but the same small grammar rules apply.',sentences:['teacherReads','dogBread','chickenWater','catCute']},
     {id:'endings',title:'Why 이, not 가?',sub:'Choose the version that fits the word before it.',why:'After a final consonant use 이, 을 or 은. After a vowel use 가, 를 or 는. The meaning of the particle stays the same.',sentences:['waterCold','catMilk2','dogPark','friendSchool']},
     {id:'stories',title:'Mini stories',sub:'Read a little more naturally in several connected situations.',why:'A subject is not always a doer: in “The school is big”, the school is the subject because it is the thing being described.',sentences:['meBook','appleTopic','catSleeps','schoolBig']},
-    {id:'mixed',title:'Put the pieces together',sub:'Recognise the same little pieces in new sentences.',why:'The same patterns appear again and again. You are not learning a brand-new rule every time the noun changes.',sentences:['eatRice','friendApple','dogTopic']}
+    {id:'mixed',title:'Put the pieces together',sub:'Recognise the same little pieces in new sentences.',why:'The same patterns appear again and again. You are not learning a brand-new rule every time the noun changes.',sentences:['eatRice','friendApple','dogTopic']},
+    {id:'sino-numbers',title:'Sino-Korean numbers',sub:'Learn the digits and read numbers up to the thousands.',why:'Use Sino-Korean numbers for prices, dates and minutes. Read the places from largest to smallest: 천 (1,000), 백 (100), 십 (10), then ones. Skip empty places, and say 십, 백 or 천 on their own when there is just one of that place. For example, 305 is 삼백오.',exampleLabel:'Example',sentences:['sinoDigitsLow','sinoDigitsHigh','sinoTen','sinoTens','sinoHundreds','sinoPrice']}
   ];
   const questions={
     roles:[
@@ -393,6 +429,14 @@
       {sid:'friendApple',prompt:'Tap the object marker attached to “apple”.',answer:'를',why:'를 attaches after 사과 to mark it as the thing eaten.'},
       {sid:'friendApple',prompt:'Tap the piece that marks the friend as the doer.',answer:'가',why:'가 marks 친구 as the subject.'},
       {sid:'dogTopic',prompt:'Tap the piece introducing the dog as the topic.',answer:'는',why:'는 marks 강아지 as the topic — what we are talking about.'}
+    ],
+    'sino-numbers':[
+      {sid:'sinoDigitsLow',prompt:'Tap the Sino-Korean digit for 4.',answer:'사',hint:'It is the first piece in 사십 (40).',why:'사 is 4. Before 십, it makes 사십 (40).'},
+      {sid:'sinoDigitsHigh',prompt:'Tap the Sino-Korean digit for 8.',answer:'팔',hint:'You also hear it at the end of 십팔 (18).',why:'팔 is 8. 십팔 means 10 + 8.'},
+      {sid:'sinoTen',prompt:'In 십팔 (18), tap the piece that means 10.',answer:'십',hint:'Read from the largest place first.',why:'십 means 10. Leave out 일 when there is only one ten.'},
+      {sid:'sinoTens',prompt:'In 사십이 (42), tap the digit that tells you how many tens there are.',answer:'사',hint:'The multiplier comes before 십.',why:'사 before 십 makes 사십 (40). The final 이 adds two.'},
+      {sid:'sinoHundreds',prompt:'In 삼백오 (305), tap the piece that means 100.',answer:'백',hint:'Look between the digits for three and five.',why:'백 means 100. 삼백 is 300, and 오 adds five. There is no tens piece because the tens digit is zero.'},
+      {sid:'sinoPrice',prompt:'In 이천오백 원 (₩2,500), tap the piece that means 1,000.',answer:'천',hint:'It comes right after 이, the digit for two.',why:'천 means 1,000. 이천오백 is 2,000 + 500, and 원 means won.'}
     ]
   };
 
@@ -468,7 +512,7 @@
   const currentSentenceId=()=>{let l=currentLesson(); return l.sentences[(state.sentenceIndex[l.id]||0)%l.sentences.length]};
   const currentQuiz=()=>{const bank=questions[state.lesson];const ix=(state.quizIndex[state.lesson]||0)%bank.length;return {q:bank[ix],ix,bank}};
   const qKey=(lesson,index)=>lesson+':'+index;
-  function roleName(kind){return {noun:'Word',verb:'Action / description',subject:'Subject · who / what',object:'Object · what receives the action',topic:'Topic · what we are talking about',place:'Place / direction'}[kind]||kind;}
+  function roleName(kind){return {noun:'Word',number:'Number',verb:'Action / description',subject:'Subject · who / what',object:'Object · what receives the action',topic:'Topic · what we are talking about',place:'Place / direction'}[kind]||kind;}
   function rule(t){const rules={
     '가':'After a noun ending in a vowel, use 가. After a consonant, use 이.',
     '이':'After a noun ending in a consonant, use 이. After a vowel, use 가.',
@@ -487,7 +531,7 @@
       let selected=opts.selected===ix?' selected':'';
       let extra=opts.feedback&&opts.feedback.tokenIdx===ix?(opts.feedback.correct?' correct':' wrong'):'';
       let hinted=opts.hinted?' hinted':'';
-      return `<button type="button" class="k-piece ${roleClass(t)} ${t.kind==='noun'||t.kind==='verb'?'':'particle'}${selected}${extra}${hinted}" data-action="piece" data-index="${ix}" aria-label="${esc(t.text)}" title="Tap to ${mode==='practice'?'choose':'explain'} ${esc(t.text)}">${esc(t.text)}</button>`;
+      return `<button type="button" class="k-piece ${roleClass(t)} ${roleClass(t)?'particle':''}${selected}${extra}${hinted}" data-action="piece" data-index="${ix}" aria-label="${esc(t.text)}" title="Tap to ${mode==='practice'?'choose':'explain'} ${esc(t.text)}">${esc(t.text)}</button>`;
     }).join('')}</span>`).join('')}</div>`;
   }
   function lessonPicker(){return `<div class="eyebrow" style="margin-bottom:9px">Pick a tiny lesson</div><div class="lessons">${lessons.map((l,i)=>{
@@ -499,20 +543,20 @@
     const tokens=flat(s);let ix=Number.isInteger(state.selected)?state.selected:tokens.findIndex(t=>t.kind==='object');
     if(ix<0||ix>=tokens.length)ix=0;
     state.selected=ix;let t=tokens[ix],isParticle=['subject','object','topic','place'].includes(t.kind);
-    const mode=state.support;
+    const mode=l.exampleLabel?'natural':state.support;
     return `${lessonPicker()}<div class="lesson-intro"><h2>${esc(l.title)}</h2><p class="muted">${esc(l.sub)}</p><p class="note"><strong>Why this matters:</strong> ${esc(l.why)}</p></div>
-    <div class="two-col"><section class="card" aria-label="Explore a Korean sentence">
-      <div class="card-heading"><div class="eyebrow">Explore the pieces</div><span class="counter">Sentence ${si+1} of ${l.sentences.length}</span></div>
-      <div class="eyebrow" style="margin-bottom:8px">How much help?</div>
+    <div class="two-col"><section class="card" aria-label="Explore a Korean example">
+      <div class="card-heading"><div class="eyebrow">Explore the pieces</div><span class="counter">${l.exampleLabel||'Sentence'} ${si+1} of ${l.sentences.length}</span></div>
+      ${l.exampleLabel?'':`<div class="eyebrow" style="margin-bottom:8px">How much help?</div>
       <div class="support-row" role="group" aria-label="Learning support level">
         ${[['guided','1 · Guide me'],['colour','2 · Colours'],['natural','3 · Natural']].map(([k,v])=>`<button class="support-btn ${mode===k?'active':''}" data-action="support" data-value="${k}" aria-pressed="${mode===k}">${v}</button>`).join('')}
-      </div>
+      </div>`}
       <div class="korean-panel">${makeSentence(s,mode,{selected:ix})}</div>
       <div class="translate">${state.showTranslation?esc(s.translation):'Meaning hidden — try reading it first.'}</div>
       <div style="text-align:center"><button class="link-btn" data-action="meaning">${state.showTranslation?'Hide English meaning':'Show English meaning'}</button></div>
-      <p class="hint">Tap any Korean piece, even a little ending, to understand its job.</p>
-      <div class="controls"><button class="btn secondary" data-action="sentence-prev" ${si===0?'disabled':''}>← Previous</button><button class="btn" data-action="sentence-next">${si===l.sentences.length-1?'Again ↺':'Next sentence →'}</button></div>
-      <div class="legend" aria-label="Colour key"><span class="legend-item"><span class="dot subject"></span>Who / what</span><span class="legend-item"><span class="dot object"></span>Object</span><span class="legend-item"><span class="dot topic"></span>Topic</span><span class="legend-item"><span class="dot place"></span>Place</span></div>
+      <p class="hint">${l.exampleLabel?'Tap a piece to see its value and how it fits.':'Tap any Korean piece, even a little ending, to understand its job.'}</p>
+      <div class="controls"><button class="btn secondary" data-action="sentence-prev" ${si===0?'disabled':''}>← Previous</button><button class="btn" data-action="sentence-next">${si===l.sentences.length-1?'Again ↺':l.exampleLabel?'Next example →':'Next sentence →'}</button></div>
+      ${l.exampleLabel?'':'<div class="legend" aria-label="Colour key"><span class="legend-item"><span class="dot subject"></span>Who / what</span><span class="legend-item"><span class="dot object"></span>Object</span><span class="legend-item"><span class="dot topic"></span>Topic</span><span class="legend-item"><span class="dot place"></span>Place</span></div>'}
     </section>
     <aside class="card aside-card" aria-label="Explanation of selected piece"><div class="eyebrow">Look inside</div><div class="detail-word" lang="ko">${esc(t.text)}</div><div class="detail-gloss">${esc(t.gloss)}</div>
     <span class="role-badge ${isParticle?roleClass(t):'plain'}">${esc(roleName(t.kind))}</span>
@@ -525,15 +569,16 @@
     const l=currentLesson(),{q,ix,bank}=currentQuiz(),s=sentences[q.sid],count=bank.filter((_,i)=>state.completed.has(qKey(l.id,i))).length;
     const feedback=state.feedback;
     const pct=Math.round(count/bank.length*100);
-    const practiceSentence=makeSentence(s,'practice',{feedback,hinted:state.showQuizHints});
+    const practiceSentence=makeSentence(s,'practice',{feedback,hinted:state.showQuizHints&&!q.hint});
     return `${lessonPicker()}<section class="card practice-card"><div class="card-heading"><span class="eyebrow">Gentle practice</span><span class="counter">Question ${ix+1} of ${bank.length}</span></div>
-      <h2>Spot a little piece</h2><p class="muted">No penalties. If you need colours, use a hint. Try the same question again as often as you like.</p>
+      <h2>Spot a little piece</h2><p class="muted">No penalties. Use a hint if you need one. Try the same question again as often as you like.</p>
       <div class="progress" role="progressbar" aria-label="Questions understood" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="${bank.length}"><span style="width:${pct}%"></span></div>
       <p class="hint">${count} of ${bank.length} questions understood in this lesson</p>
       <div class="quiz-question">${esc(q.prompt)}</div>
       <div class="korean-panel">${practiceSentence}</div>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="link-btn" data-action="quiz-hint">${state.showQuizHints?'Hide colours':'I need a colour hint'}</button><button class="link-btn" data-action="quiz-meaning">${state.showTranslation?'Hide meaning':'Show meaning'}</button></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="link-btn" data-action="quiz-hint">${q.hint?(state.showQuizHints?'Hide hint':'Give me a hint'):(state.showQuizHints?'Hide colours':'I need a colour hint')}</button><button class="link-btn" data-action="quiz-meaning">${state.showTranslation?'Hide meaning':'Show meaning'}</button></div>
       <div class="translate">${state.showTranslation?esc(s.translation):''}</div>
+      ${q.hint&&state.showQuizHints?`<p class="hint">${esc(q.hint)}</p>`:''}
       ${feedback?`<div class="quiz-feedback ${feedback.correct?'good':'try'}" role="status"><strong>${feedback.correct?'Yes — you spotted it!':'Good try. Look again.'}</strong><div style="margin-top:4px">${esc(feedback.correct?q.why:feedback.hint)}</div></div>`:`<div class="quiz-feedback">Tap the Korean piece you think answers the question. The thin borders show where the pieces separate.</div>`}
       <div class="quiz-actions"><button class="btn secondary" data-action="quiz-skip">Skip this one →</button><button class="btn" data-action="quiz-next" ${!feedback||!feedback.correct?'disabled':''}>Next question →</button></div>
     </section>`;
@@ -686,7 +731,7 @@
         const {q,ix:qIx}=currentQuiz(),t=flat(sentences[q.sid])[ix];
         if(state.feedback&&state.feedback.correct)return;
         const correct=t.text===q.answer;
-        state.feedback={correct,tokenIdx:ix,hint:correct?'':`You tapped ${t.text}, which means “${t.gloss}”. Try the question once more. You can show the colours if that helps.`};
+        state.feedback={correct,tokenIdx:ix,hint:correct?'':`You tapped ${t.text}, which means “${t.gloss}”. Try the question once more. ${q.hint?'You can ask for a hint.':'You can show the colours if that helps.'}`};
         if(correct)state.completed.add(qKey(state.lesson,qIx));
       }
     }

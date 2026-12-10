@@ -26,6 +26,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'everyday',
+  createdAt: '2026-11-17T17:14:06Z',
   title: 'Cats, dogs & everyday life',
   sub: 'See familiar particles with pets, people and food.',
   why: 'Changing the noun does not change the particle’s job. 고양이, 닭 and 선생님 look different, but the same small grammar rules apply.',

@@ -30,6 +30,8 @@ The published app runs entirely in the browser. Progress is stored locally on th
 
 ## Editing lesson content
 
+The Lessons tab shows lessons newest first. Set `createdAt` to an ISO 8601 UTC timestamp when adding a lesson. Lessons with the same timestamp keep their order from the registry.
+
 Each Explore and Practise lesson has a `lesson.ts` in its own folder under `src/lessons/`. Start with an existing lesson:
 
 - [Grammar lesson](src/lessons/who-does-what/lesson.ts) uses `kind: 'sentences'` and particle-colour hints.

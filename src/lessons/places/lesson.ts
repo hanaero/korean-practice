@@ -23,6 +23,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'places',
+  createdAt: '2026-11-17T16:57:52Z',
   title: 'Where does it happen?',
   sub: 'Understand 에 and 에서 through everyday actions.',
   why: '에 can mark a destination, as in going to school. 에서 marks the place where an action happens, as in reading at home.',

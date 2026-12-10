@@ -26,6 +26,7 @@ interface SpotQuestion {
 
 interface LessonDetails {
   id: string;
+  createdAt: string;
   title: string;
   sub: string;
   why: string;

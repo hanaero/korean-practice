@@ -22,6 +22,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'topic',
+  createdAt: '2026-11-17T16:57:52Z',
   title: 'What are we talking about?',
   sub: 'Learn why a topic and a doer are not always the same.',
   why: 'A topic sets up the conversation: “As for the cat ...”. The subject tells us who or what is doing something or being described. Sometimes they are the same, but not always.',

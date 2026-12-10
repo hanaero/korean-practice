@@ -41,6 +41,7 @@ export const examples = {
 export const lesson = {
   kind: 'numbers',
   id: 'sino-numbers',
+  createdAt: '2026-12-10T14:07:17Z',
   title: 'Sino-Korean numbers',
   sub: 'Learn the digits and read numbers up to the thousands.',
   why: 'Use Sino-Korean numbers for prices, dates and minutes. Read the places from largest to smallest: 천 (1,000), 백 (100), 십 (10), then ones. Skip empty places, and say 십, 백 or 천 on their own when there is just one of that place. For example, 305 is 삼백오.',

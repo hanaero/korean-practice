@@ -22,6 +22,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'mixed',
+  createdAt: '2026-11-17T16:57:52Z',
   title: 'Put the pieces together',
   sub: 'Recognise the same little pieces in new sentences.',
   why: 'The same patterns appear again and again. You are not learning a brand-new rule every time the noun changes.',

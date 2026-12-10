@@ -26,6 +26,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'endings',
+  createdAt: '2026-11-17T17:14:06Z',
   title: 'Why 이, not 가?',
   sub: 'Choose the version that fits the word before it.',
   why: 'After a final consonant use 이, 을 or 은. After a vowel use 가, 를 or 는. The meaning of the particle stays the same.',

@@ -22,6 +22,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'roles',
+  createdAt: '2026-11-17T16:57:52Z',
   title: 'Who does what?',
   sub: 'Start with the doer and the thing an action is aimed at.',
   why: 'Forget grammar names for a second: who does something, and what do they do it to? Korean uses a small piece after a word to signal each job.',

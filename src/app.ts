@@ -2,9 +2,9 @@ import './styles.css';
 import { examples, lessons } from './lessons';
 import { weekly } from './courses/seven-day';
 
-import type { CourseActivity, Example, Piece } from './content-types';
+import type { CourseActivity, Example, Lesson, Piece } from './content-types';
 
-type Tab = 'week' | 'explore' | 'practice' | 'guide';
+type Tab = 'week' | 'lessons' | 'explore' | 'practice' | 'guide';
 type Support = 'guided' | 'colour' | 'natural';
 type Rating = 'easy' | 'hint' | 'again';
 
@@ -40,7 +40,7 @@ interface AppState extends Omit<SavedProgress, 'completed' | 'weekDone'> {
 }
 
 function isTab(value: unknown): value is Tab {
-  return value === 'week' || value === 'explore' || value === 'practice' || value === 'guide';
+  return value === 'week' || value === 'lessons' || value === 'explore' || value === 'practice' || value === 'guide';
 }
 
 function isSupport(value: unknown): value is Support {
@@ -93,8 +93,30 @@ function makeSentence(sentence: Example, mode: Support | 'practice', opts: { sel
     return `<button type="button" class="k-piece ${roleClass(t)} ${roleClass(t)?'particle':''}${selected}${extra}${hinted}" data-action="piece" data-index="${ix}" aria-label="${esc(t.text)}" title="Tap to ${mode==='practice'?'choose':'explain'} ${esc(t.text)}">${esc(t.text)}</button>`;
   }).join('')}</span>`).join('')}</div>`;
 }
+const lessonsByCreation = [...lessons].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+function completedQuestions(lesson: Lesson) {
+  return lesson.questions.filter((_, index) => state.completed.has(qKey(lesson.id, index))).length;
+}
+
+function renderLessons() {
+  return `<section aria-labelledby="lessons-heading">
+    <h2 id="lessons-heading" tabindex="-1">Lessons</h2>
+    <p class="muted">Newest first</p>
+    <ul class="lesson-index">${lessonsByCreation.map(lesson => `<li class="card lesson-index-card">
+      <h3>${esc(lesson.title)}</h3>
+      <p class="muted">${esc(lesson.sub)}</p>
+      <p class="lesson-index-progress">${completedQuestions(lesson)} of ${lesson.questions.length} practice questions understood</p>
+      <div class="lesson-index-actions">
+        <button type="button" class="btn small" data-action="lesson" data-id="${esc(lesson.id)}" data-tab="explore" aria-label="Explore ${esc(lesson.title)}">Explore</button>
+        <button type="button" class="btn secondary small" data-action="lesson" data-id="${esc(lesson.id)}" data-tab="practice" aria-label="Practise ${esc(lesson.title)}">Practise</button>
+      </div>
+    </li>`).join('')}</ul>
+  </section>`;
+}
+
 function lessonPicker(){return `<div class="eyebrow" style="margin-bottom:9px">Pick a tiny lesson</div><div class="lessons">${lessons.map((l,i)=>{
-  const done=l.questions.filter((q,j)=>state.completed.has(qKey(l.id,j))).length;
+  const done=completedQuestions(l);
   return `<button class="lesson-choice ${state.lesson===l.id?'active':''}" data-action="lesson" data-id="${l.id}" aria-pressed="${state.lesson===l.id}"><span class="lesson-number">LESSON ${i+1}</span><span class="lesson-label">${esc(l.title)}</span><span class="lesson-count">${done} / ${l.questions.length} practice questions understood</span></button>`;
 }).join('')}</div>`;}
 function renderExplore(){
@@ -126,7 +148,7 @@ function renderExplore(){
   </aside></div>`;
 }
 function renderPractice(){
-  const l=currentLesson(),{q,ix,bank}=currentQuiz(),s=examples[q.sid],count=bank.filter((_,i)=>state.completed.has(qKey(l.id,i))).length;
+  const l=currentLesson(),{q,ix,bank}=currentQuiz(),s=examples[q.sid],count=completedQuestions(l);
   const feedback=state.feedback;
   const pct=Math.round(count/bank.length*100);
   const practiceSentence=makeSentence(s,'practice',{feedback,hinted:state.showQuizHints&&!q.hint});
@@ -213,8 +235,15 @@ function renderWeekTask(task: CourseActivity){
   return '';
 }
 function render(){
-  $tabs.innerHTML=[['week','▦ My week'],['explore','◈ Explore'],['practice','✓ Practise'],['guide','? The why']].map(([k,t])=>`<button class="tab ${state.tab===k?'active':''}" data-action="nav" data-tab="${k}" aria-current="${state.tab===k?'page':'false'}">${t}</button>`).join('');
-  $app.innerHTML=state.tab==='week'?renderWeek():state.tab==='explore'?renderExplore():state.tab==='practice'?renderPractice():renderGuide();
+  $tabs.innerHTML=[['week','▦ My week'],['lessons','Lessons'],['explore','◈ Explore'],['practice','✓ Practise'],['guide','? The why']].map(([k,t])=>`<button class="tab ${state.tab===k?'active':''}" data-action="nav" data-tab="${k}" aria-current="${state.tab===k?'page':'false'}">${t}</button>`).join('');
+  const views = {
+    week: renderWeek,
+    lessons: renderLessons,
+    explore: renderExplore,
+    practice: renderPractice,
+    guide: renderGuide,
+  };
+  $app.innerHTML = views[state.tab]();
   persist();
 }
 document.addEventListener('click',ev=>{
@@ -269,7 +298,14 @@ document.addEventListener('click',ev=>{
     render();return;
   }
   if(act==='nav'&&isTab(btn.dataset.tab)){state.tab=btn.dataset.tab;state.feedback=null;state.showQuizHints=false;}
-  else if(act==='lesson'&&btn.dataset.id){state.lesson=btn.dataset.id;state.selected=null;state.feedback=null;state.showQuizHints=false;}
+  else if(act==='lesson'&&btn.dataset.id){
+    const { id, tab } = btn.dataset;
+    if (tab === 'explore' || tab === 'practice') state.tab = tab;
+    state.lesson=id;
+    state.selected=null;
+    state.feedback=null;
+    state.showQuizHints=false;
+  }
   else if(act==='support'&&isSupport(btn.dataset.value)){state.support=btn.dataset.value;}
   else if(act==='meaning'||act==='quiz-meaning'){state.showTranslation=!state.showTranslation;}
   else if(act==='sentence-next'||act==='sentence-prev'){
@@ -309,5 +345,12 @@ document.addEventListener('click',ev=>{
   }
   else return;
   render();
+  if (act === 'nav' && state.tab === 'lessons') {
+    document.getElementById('lessons-heading')?.focus();
+  } else if (act === 'lesson' && (btn.dataset.tab === 'explore' || btn.dataset.tab === 'practice')) {
+    const heading = $app.querySelector('h2');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus();
+  }
 });
 render();

@@ -27,6 +27,7 @@ export const examples = {
 export const lesson = {
   kind: 'sentences',
   id: 'stories',
+  createdAt: '2026-11-17T17:14:06Z',
   title: 'Mini stories',
   sub: 'Read a little more naturally in several connected situations.',
   why: 'A subject is not always a doer: in “The school is big”, the school is the subject because it is the thing being described.',

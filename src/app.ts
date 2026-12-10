@@ -71,7 +71,7 @@ const flat=(sentence: Example)=>sentence.groups.flat();
 const currentLesson=()=>lessons.find(l=>l.id===state.lesson)??lessons[0];
 const currentQuiz=()=>{const bank=currentLesson().questions;const ix=(state.quizIndex[state.lesson]||0)%bank.length;return {q:bank[ix],ix,bank}};
 const qKey=(lesson: string,index: number)=>lesson+':'+index;
-function roleName(kind: Piece['kind']){return {noun:'Word',number:'Number',verb:'Action / description',subject:'Subject · who / what',object:'Object · what receives the action',topic:'Topic · what we are talking about',place:'Place / direction'}[kind]||kind;}
+function roleName(kind: Piece['kind']){return {noun:'Word',number:'Number',connector:'Connector',clause:'Clause',verb:'Action / description',subject:'Subject · who / what',object:'Object · what receives the action',topic:'Topic · what we are talking about',place:'Place / direction'}[kind]||kind;}
 function rule(t: Piece){const rules: Record<string, string>={
   '가':'After a noun ending in a vowel, use 가. After a consonant, use 이.',
   '이':'After a noun ending in a consonant, use 이. After a vowel, use 가.',
@@ -121,24 +121,24 @@ function lessonPicker(){return `<div class="eyebrow" style="margin-bottom:9px">P
 }).join('')}</div>`;}
 function renderExplore(){
   const l=currentLesson(),si=(state.sentenceIndex[l.id]||0)%l.examples.length,s=examples[l.examples[si]];
-  const tokens=flat(s);let ix=state.selected!==null?state.selected:tokens.findIndex(t=>t.kind==='object');
+  const tokens=flat(s);let ix=state.selected!==null?state.selected:tokens.findIndex(t=>t.kind==='object'||t.kind==='connector');
   if(ix<0||ix>=tokens.length)ix=0;
   state.selected=ix;let t=tokens[ix],isParticle=['subject','object','topic','place'].includes(t.kind);
-  const isNumbers=l.kind==='numbers';
-  const mode=isNumbers?'natural':state.support;
+  const usesParticleColours=l.kind==='sentences';
+  const mode=usesParticleColours?state.support:'natural';
   return `${lessonPicker()}<div class="lesson-intro"><h2>${esc(l.title)}</h2><p class="muted">${esc(l.sub)}</p><p class="note"><strong>Why this matters:</strong> ${esc(l.why)}</p></div>
   <div class="two-col"><section class="card" aria-label="Explore a Korean example">
-    <div class="card-heading"><div class="eyebrow">Explore the pieces</div><span class="counter">${isNumbers?'Example':'Sentence'} ${si+1} of ${l.examples.length}</span></div>
-    ${isNumbers?'':`<div class="eyebrow" style="margin-bottom:8px">How much help?</div>
+    <div class="card-heading"><div class="eyebrow">Explore the pieces</div><span class="counter">${usesParticleColours?'Sentence':'Example'} ${si+1} of ${l.examples.length}</span></div>
+    ${!usesParticleColours?'':`<div class="eyebrow" style="margin-bottom:8px">How much help?</div>
     <div class="support-row" role="group" aria-label="Learning support level">
       ${[['guided','1 · Guide me'],['colour','2 · Colours'],['natural','3 · Natural']].map(([k,v])=>`<button class="support-btn ${mode===k?'active':''}" data-action="support" data-value="${k}" aria-pressed="${mode===k}">${v}</button>`).join('')}
     </div>`}
     <div class="korean-panel">${makeSentence(s,mode,{selected:ix})}</div>
     <div class="translate">${state.showTranslation?esc(s.translation):'Meaning hidden — try reading it first.'}</div>
     <div style="text-align:center"><button class="link-btn" data-action="meaning">${state.showTranslation?'Hide English meaning':'Show English meaning'}</button></div>
-    <p class="hint">${isNumbers?'Tap a piece to see its value and how it fits.':'Tap any Korean piece, even a little ending, to understand its job.'}</p>
-    <div class="controls"><button class="btn secondary" data-action="sentence-prev" ${si===0?'disabled':''}>← Previous</button><button class="btn" data-action="sentence-next">${si===l.examples.length-1?'Again ↺':isNumbers?'Next example →':'Next sentence →'}</button></div>
-    ${isNumbers?'':'<div class="legend" aria-label="Colour key"><span class="legend-item"><span class="dot subject"></span>Who / what</span><span class="legend-item"><span class="dot object"></span>Object</span><span class="legend-item"><span class="dot topic"></span>Topic</span><span class="legend-item"><span class="dot place"></span>Place</span></div>'}
+    <p class="hint">${usesParticleColours?'Tap any Korean piece, even a little ending, to understand its job.':'Tap a piece to see what it means and how it fits.'}</p>
+    <div class="controls"><button class="btn secondary" data-action="sentence-prev" ${si===0?'disabled':''}>← Previous</button><button class="btn" data-action="sentence-next">${si===l.examples.length-1?'Again ↺':usesParticleColours?'Next sentence →':'Next example →'}</button></div>
+    ${!usesParticleColours?'':'<div class="legend" aria-label="Colour key"><span class="legend-item"><span class="dot subject"></span>Who / what</span><span class="legend-item"><span class="dot object"></span>Object</span><span class="legend-item"><span class="dot topic"></span>Topic</span><span class="legend-item"><span class="dot place"></span>Place</span></div>'}
   </section>
   <aside class="card aside-card" aria-label="Explanation of selected piece"><div class="eyebrow">Look inside</div><div class="detail-word" lang="ko">${esc(t.text)}</div><div class="detail-gloss">${esc(t.gloss)}</div>
   <span class="role-badge ${isParticle?roleClass(t):'plain'}">${esc(roleName(t.kind))}</span>
@@ -153,15 +153,16 @@ function renderPractice(){
   const pct=Math.round(count/bank.length*100);
   const practiceSentence=makeSentence(s,'practice',{feedback,hinted:state.showQuizHints&&!q.hint});
   return `${lessonPicker()}<section class="card practice-card"><div class="card-heading"><span class="eyebrow">Gentle practice</span><span class="counter">Question ${ix+1} of ${bank.length}</span></div>
-    <h2>Spot a little piece</h2><p class="muted">No penalties. Use a hint if you need one. Try the same question again as often as you like.</p>
+    <h2>${q.context?'Connect the ideas':'Spot a little piece'}</h2><p class="muted">No penalties. Use a hint if you need one. Try the same question again as often as you like.</p>
     <div class="progress" role="progressbar" aria-label="Questions understood" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="${bank.length}"><span style="width:${pct}%"></span></div>
     <p class="hint">${count} of ${bank.length} questions understood in this lesson</p>
     <div class="quiz-question">${esc(q.prompt)}</div>
+    ${q.context?`<p class="quiz-context" lang="ko">${esc(q.context.korean)}</p>`:''}
     <div class="korean-panel">${practiceSentence}</div>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="link-btn" data-action="quiz-hint">${q.hint?(state.showQuizHints?'Hide hint':'Give me a hint'):(state.showQuizHints?'Hide colours':'I need a colour hint')}</button><button class="link-btn" data-action="quiz-meaning">${state.showTranslation?'Hide meaning':'Show meaning'}</button></div>
-    <div class="translate">${state.showTranslation?esc(s.translation):''}</div>
+    <div class="translate">${state.showTranslation?esc(q.context?.translation??s.translation):''}</div>
     ${q.hint&&state.showQuizHints?`<p class="hint">${esc(q.hint)}</p>`:''}
-    ${feedback?`<div class="quiz-feedback ${feedback.correct?'good':'try'}" role="status"><strong>${feedback.correct?'Yes — you spotted it!':'Good try. Look again.'}</strong><div style="margin-top:4px">${esc(feedback.correct?q.why:feedback.hint)}</div></div>`:`<div class="quiz-feedback">Tap the Korean piece you think answers the question. The thin borders show where the pieces separate.</div>`}
+    ${feedback?`<div class="quiz-feedback ${feedback.correct?'good':'try'}" role="status"><strong>${feedback.correct?'Yes — you spotted it!':'Good try. Look again.'}</strong><div style="margin-top:4px">${esc(feedback.correct?q.why:feedback.hint)}</div></div>`:q.context?'':`<div class="quiz-feedback">Tap the Korean piece you think answers the question. The thin borders show where the pieces separate.</div>`}
     <div class="quiz-actions"><button class="btn secondary" data-action="quiz-skip">Skip this one →</button><button class="btn" data-action="quiz-next" ${!feedback||!feedback.correct?'disabled':''}>Next question →</button></div>
   </section>`;
 }
